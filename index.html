@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bubble Popper</title>
+<style>
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, #7bd3ff, #ffffff);
+    font-family: Arial, sans-serif;
+    touch-action: manipulation;
+  }
+
+  #score {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    font-size: 22px;
+    background: #00000060;
+    padding: 8px 14px;
+    border-radius: 10px;
+    color: white;
+    z-index: 5;
+  }
+
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff, #4bb6ff);
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+  }
+
+  /* Exit button */
+  #exitBtn {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    background: #ff4d4d;
+    color: white;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 20px;
+    border: none;
+    cursor: pointer;
+    z-index: 5;
+  }
+</style>
+</head>
+<body>
+
+<div id="score">Score: 0</div>
+<button id="exitBtn" onclick="exitFullscreen()">✖</button>
+
+<script>
+let score = 0;
+let spawnRate = 1500; // Slower bubble spawn (ms)
+let fallingSpeed = 0.8; // Slower fall speed
+let difficultyIncrease = 0.98; // Gentle difficulty ramp
+
+function createBubble() {
+  const bubble = document.createElement("div");
+  const size = Math.random() * 40 + 40; // Bigger bubbles for phones
+
+  bubble.classList.add("bubble");
+  bubble.style.width = size + "px";
+  bubble.style.height = size + "px";
+
+  bubble.style.left = Math.random() * (window.innerWidth - size) + "px";
+  bubble.style.top = window.innerHeight + "px";
+
+  document.body.appendChild(bubble);
+
+  bubble.addEventListener("click", () => {
+    score++;
+    document.getElementById("score").textContent = "Score: " + score;
+    bubble.remove();
+  });
+
+  let posY = window.innerHeight;
+
+  const fall = setInterval(() => {
+    posY -= fallingSpeed;
+    bubble.style.top = posY + "px";
+
+    if (posY < -100) {
+      clearInterval(fall);
+      bubble.remove();
+    }
+  }, 10);
+}
+
+function gameLoop() {
+  createBubble();
+
+  spawnRate *= difficultyIncrease; // Gradual difficulty
+  fallingSpeed *= 1.005;
+
+  setTimeout(gameLoop, spawnRate);
+}
+
+function exitFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  }
+}
+
+gameLoop();
+</script>
+
+</body>
+</html>
